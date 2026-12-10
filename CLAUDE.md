@@ -18,13 +18,13 @@ The hooks follow gator's githooks standard. They are tracked in `.githooks/`, an
 
 ## Releasing
 
-Releases are tag-based. A pushed `v*` tag runs `.github/workflows/release.yml`. It builds a source gem and a precompiled gem for each platform in the Rakefile's `CROSS_PLATFORMS`, installs each precompiled gem on its own platform for Ruby 3.3, 3.4 and 4.0, and publishes all of them through RubyGems trusted publishing.
+Releases are tag-based. A pushed `v*` tag runs `.github/workflows/release.yml`. It builds a source gem and a precompiled gem for each platform in the Rakefile's `CROSS_PLATFORMS`, installs each precompiled gem on its own platform for Ruby 3.3, 3.4 and 4.0, and publishes all of them through RubyGems trusted publishing. Then it creates the GitHub Release for the tag.
 
 1. Run `git cliff --bumped-version` for the next version. Bump `VERSION` in `lib/sequel/sqlformat/version.rb`, run `bundle install`, and move the `[Unreleased]` entries in `CHANGELOG.md` under the new version.
 2. Land that commit on `main` and wait for the `CI` workflow to pass on the push.
 3. Tag that commit and push the tag: `git tag v0.1.0 && git push origin v0.1.0`.
 
-The workflow refuses to publish unless the tag is `v` + `Sequel::SQLFormat::VERSION`, the commit is on `main`, and a push-to-`main` run of `ci.yml` succeeded on that exact commit.
+The workflow refuses to publish unless the tag is `v` + `Sequel::SQLFormat::VERSION`, the commit is on `main`, and a push-to-`main` run of `ci.yml` succeeded on that exact commit. It confirms that rubygems.org serves every gem. Then the `github-release` job creates the GitHub Release for the tag, with that version's `CHANGELOG.md` section as the notes (without the `[X.Y.Z]: url` link line). The job fails if the section is missing or empty. It is a separate job, so the `publish` job never holds `contents: write`. A dry run (`workflow_dispatch`) creates no release.
 
 One-time setup, done by a repository owner: register the trusted publisher on rubygems.org (owner `outcomesinsights`, repository `sequel-sqlformat`, workflow `release.yml`, environment `release`). For a gem that is not on rubygems.org yet, this is a "pending trusted publisher". In the GitHub `release` environment, allow deployments only from `v*` tags.
 
