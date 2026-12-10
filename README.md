@@ -68,6 +68,14 @@ Precompiled gems exist for x86_64 and ARM64 Linux, and for Intel and Apple Silic
 for Ruby 3.3, 3.4 and 4.0. They need no Rust. Every other platform builds the source gem,
 which needs a Rust toolchain (rustc 1.84 or later) and libclang.
 
+Without Bundler, activate the gem before you load the extension. Since Sequel 5.110.0,
+`DB.extension :sqlformat` does not activate an installed gem, and it raises `LoadError`.
+
+```ruby
+gem "sequel-sqlformat"
+require "sequel"
+```
+
 ## Development
 
 ```sh

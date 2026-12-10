@@ -194,6 +194,9 @@ jobs:
             abort "rb_sys was installed, so the precompiled gem still depends on it" if Gem::Specification.find_all_by_name("rb_sys").any?
             spec = Gem::Specification.find_by_name("sequel-sqlformat")
             abort "installed the #{spec.platform} gem, expected #{ENV.fetch("PLATFORM")}" unless spec.platform.to_s == ENV.fetch("PLATFORM")
+            # Since Sequel 5.110.0, Sequel.extension does not activate an installed gem.
+            # Without Bundler, activate it first, as the README says.
+            gem "sequel-sqlformat"
             require "sequel"
             db = Sequel.mock(host: :postgres).extension(:sqlformat)
             minor = RUBY_VERSION[/\A\d+\.\d+/]

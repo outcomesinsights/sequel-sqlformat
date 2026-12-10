@@ -68,7 +68,11 @@ package-check:
     export GEM_HOME="$work/home" GEM_PATH="$work/home"
     gem install --no-document "$work/sequel-sqlformat.gem"
     cd "$work"
+    # Since Sequel 5.110.0, Sequel.extension loads the file with Kernel.require, which
+    # does not activate an installed gem. A program without Bundler must activate the
+    # gem first, as the README says, so the check does the same.
     ruby -e '
+      gem "sequel-sqlformat"
       require "sequel"
       db = Sequel.mock(host: :postgres).extension(:sqlformat)
       dir = Gem.loaded_specs["sequel-sqlformat"].gem_dir
